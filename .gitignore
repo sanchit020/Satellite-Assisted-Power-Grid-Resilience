@@ -1,0 +1,7 @@
+.venv/
+__pycache__/
+*.pyc
+cpp/*.dll
+cpp/*.so
+cpp/*.dylib
+.streamlit/

@@ -1,0 +1,5 @@
+cmake_minimum_required(VERSION 3.16)
+project(spacegrid_edmonds_karp LANGUAGES CXX)
+add_library(edmonds_karp SHARED cpp/edmonds_karp.cpp)
+target_compile_features(edmonds_karp PRIVATE cxx_std_17)
+set_target_properties(edmonds_karp PROPERTIES OUTPUT_NAME edmonds_karp)
