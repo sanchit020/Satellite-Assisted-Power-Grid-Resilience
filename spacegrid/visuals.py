@@ -30,34 +30,27 @@ def network_figure(result: Dict[str, Any]) -> go.Figure:
     cx, cy = SUBS["S8"]
     plot_cx, plot_cy = cx, CANVAS_H - cy
 
+    ring_xs, ring_ys = [], []
     for r in [90, 180, 280, 390, 500]:
-        xs = [plot_cx + r * math.cos(math.radians(a)) for a in range(0, 365, 4)]
-        ys = [plot_cy + r * math.sin(math.radians(a)) for a in range(0, 365, 4)]
-        fig.add_trace(
-            go.Scatter(
-                x=xs,
-                y=ys,
-                mode="lines",
-                line=dict(color="rgba(14, 42, 71, 0.45)", width=1.0, dash="dot"),
-                hoverinfo="skip",
-                showlegend=False,
-            )
-        )
-
+        ring_xs.extend(plot_cx + r * math.cos(math.radians(a)) for a in range(0, 365, 4))
+        ring_ys.extend(plot_cy + r * math.sin(math.radians(a)) for a in range(0, 365, 4))
+        ring_xs.append(None)
+        ring_ys.append(None)
     fig.add_trace(
         go.Scatter(
-            x=[40, CANVAS_W - 40],
-            y=[plot_cy, plot_cy],
+            x=ring_xs,
+            y=ring_ys,
             mode="lines",
-            line=dict(color="rgba(14, 42, 71, 0.35)", width=1.0, dash="dash"),
+            line=dict(color="rgba(14, 42, 71, 0.45)", width=1.0, dash="dot"),
             hoverinfo="skip",
             showlegend=False,
         )
     )
+
     fig.add_trace(
         go.Scatter(
-            x=[plot_cx, plot_cx],
-            y=[30, CANVAS_H - 30],
+            x=[40, CANVAS_W - 40, None, plot_cx, plot_cx],
+            y=[plot_cy, plot_cy, None, 30, CANVAS_H - 30],
             mode="lines",
             line=dict(color="rgba(14, 42, 71, 0.35)", width=1.0, dash="dash"),
             hoverinfo="skip",
@@ -65,19 +58,22 @@ def network_figure(result: Dict[str, Any]) -> go.Figure:
         )
     )
 
+    diag_xs, diag_ys = [], []
     for angle in [45, 135, 225, 315]:
         dx = 450 * math.cos(math.radians(angle))
         dy = 450 * math.sin(math.radians(angle))
-        fig.add_trace(
-            go.Scatter(
-                x=[plot_cx, plot_cx + dx],
-                y=[plot_cy, plot_cy + dy],
-                mode="lines",
-                line=dict(color="rgba(14, 42, 71, 0.22)", width=1.0, dash="dot"),
-                hoverinfo="skip",
-                showlegend=False,
-            )
+        diag_xs.extend([plot_cx, plot_cx + dx, None])
+        diag_ys.extend([plot_cy, plot_cy + dy, None])
+    fig.add_trace(
+        go.Scatter(
+            x=diag_xs,
+            y=diag_ys,
+            mode="lines",
+            line=dict(color="rgba(14, 42, 71, 0.22)", width=1.0, dash="dot"),
+            hoverinfo="skip",
+            showlegend=False,
         )
+    )
 
     watermarks = [
         ("SECTOR 1 · NORTH-WEST PEENYA INDUSTRIAL CORE", 212, 110),
@@ -92,19 +88,18 @@ def network_figure(result: Dict[str, Any]) -> go.Figure:
         ("SECTOR 10 · WEST MYSORE ROAD RR NAGAR CORE", 100, 280),
         ("BANGALORE METROPOLITAN CENTRAL S11 CORE", 512, 305),
     ]
-    for w_text, wx, wy in watermarks:
-        fig.add_trace(
-            go.Scatter(
-                x=[wx],
-                y=[CANVAS_H - wy],
-                mode="text",
-                text=[f"[{w_text}]"],
-                textposition="middle center",
-                textfont=dict(color="rgba(30, 58, 95, 0.55)", size=9, family="Consolas, monospace"),
-                hoverinfo="skip",
-                showlegend=False,
-            )
+    fig.add_trace(
+        go.Scatter(
+            x=[wx for _, wx, _ in watermarks],
+            y=[CANVAS_H - wy for _, _, wy in watermarks],
+            mode="text",
+            text=[f"[{w_text}]" for w_text, _, _ in watermarks],
+            textposition="middle center",
+            textfont=dict(color="rgba(30, 58, 95, 0.55)", size=9, family="Consolas, monospace"),
+            hoverinfo="skip",
+            showlegend=False,
         )
+    )
 
     for c in CONSUMERS:
         cid = c["id"]
